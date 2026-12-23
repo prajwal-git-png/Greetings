@@ -1,0 +1,211 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 12 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidGreetingId(id) {
+      return id is string && id.size() >= 20 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidOccasion(occ) {
+      return occ in [
+        'love', 'friendship', 'wedding', 'anniversary', 'birthday',
+        'memorial', 'new_baby', 'graduation', 'thank_you', 'get_well',
+        'festival', 'custom'
+      ];
+    }
+
+    function isValidTone(tone) {
+      return tone in ['heartfelt', 'playful', 'poetic', 'formal'];
+    }
+
+    function isValidFestival(f) {
+      return f in ['christmas', 'new_year', 'diwali', 'eid'];
+    }
+
+    function isValidCustomPalette(p) {
+      return p in ['obsidian_gold', 'twilight_pearl', 'emerald_ivory', 'burgundy_rose'];
+    }
+
+    function isValidCustomParticle(p) {
+      return p in ['gold_dust', 'petals', 'stars', 'lanterns'];
+    }
+
+    function isValidArtStyle(s) {
+      return s in ['traditional', 'modern', 'paper_art', 'oil_painting'];
+    }
+
+    function isValidWishList(wishes) {
+      return wishes is list
+        && wishes.size() == 3
+        && wishes[0] is map && wishes[0].keys().hasAll(['title', 'body']) && wishes[0].keys().hasOnly(['title', 'body'])
+        && wishes[0].title is string && wishes[0].title.size() >= 1 && wishes[0].title.size() <= 60
+        && wishes[0].body is string && wishes[0].body.size() >= 1 && wishes[0].body.size() <= 240
+        && wishes[1] is map && wishes[1].keys().hasAll(['title', 'body']) && wishes[1].keys().hasOnly(['title', 'body'])
+        && wishes[1].title is string && wishes[1].title.size() >= 1 && wishes[1].title.size() <= 60
+        && wishes[1].body is string && wishes[1].body.size() >= 1 && wishes[1].body.size() <= 240
+        && wishes[2] is map && wishes[2].keys().hasAll(['title', 'body']) && wishes[2].keys().hasOnly(['title', 'body'])
+        && wishes[2].title is string && wishes[2].title.size() >= 1 && wishes[2].title.size() <= 60
+        && wishes[2].body is string && wishes[2].body.size() >= 1 && wishes[2].body.size() <= 240;
+    }
+
+    function isValidPhotoIdList(ids) {
+      return ids is list
+        && ids.size() <= 6
+        && (ids.size() == 0 || (ids[0] is string && isValidId(ids[0])));
+    }
+
+    function isValidGreeting(data) {
+      return data.keys().hasAll([
+          'id', 'occasion', 'recipientName', 'senderName', 'tone', 'variantIndex',
+          'headline', 'letter', 'wishes', 'quote', 'signOff', 'photoIds',
+          'editTokenHash', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'occasion', 'artStyle', 'festivalType', 'customPalette', 'customParticle',
+          'recipientName', 'senderName', 'memory', 'relationship', 'tone', 'ageOrYears',
+          'variantIndex', 'headline', 'letter', 'wishes', 'quote', 'signOff',
+          'photoIds', 'editTokenHash', 'createdAt', 'updatedAt'
+        ])
+        && isValidGreetingId(data.id)
+        && isValidOccasion(data.occasion)
+        && (!('artStyle' in data) || isValidArtStyle(data.artStyle))
+        && (!('festivalType' in data) || isValidFestival(data.festivalType))
+        && (!('customPalette' in data) || isValidCustomPalette(data.customPalette))
+        && (!('customParticle' in data) || isValidCustomParticle(data.customParticle))
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 60
+        && data.senderName is string && data.senderName.size() >= 1 && data.senderName.size() <= 60
+        && (!('memory' in data) || (data.memory is string && data.memory.size() <= 320))
+        && (!('relationship' in data) || (data.relationship is string && data.relationship.size() <= 40))
+        && isValidTone(data.tone)
+        && (!('ageOrYears' in data) || (data.ageOrYears is int && data.ageOrYears >= 0 && data.ageOrYears <= 150))
+        && data.variantIndex is int && data.variantIndex >= 0 && data.variantIndex <= 5
+        && data.headline is string && data.headline.size() >= 1 && data.headline.size() <= 140
+        && data.letter is string && data.letter.size() >= 20 && data.letter.size() <= 2400
+        && isValidWishList(data.wishes)
+        && data.quote is string && data.quote.size() >= 4 && data.quote.size() <= 260
+        && data.signOff is string && data.signOff.size() >= 1 && data.signOff.size() <= 120
+        && isValidPhotoIdList(data.photoIds)
+        && data.editTokenHash is string && data.editTokenHash.size() >= 44 && data.editTokenHash.size() <= 64
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPhoto(data) {
+      return data.keys().hasAll([
+          'id', 'greetingId', 'order', 'mimeType', 'dataUrl', 'width', 'height', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'greetingId', 'order', 'mimeType', 'dataUrl', 'caption', 'width', 'height', 'createdAt'
+        ])
+        && isValidId(data.id)
+        && isValidGreetingId(data.greetingId)
+        && data.order is int && data.order >= 0 && data.order <= 5
+        && data.mimeType in ['image/jpeg', 'image/webp']
+        && data.dataUrl is string
+        && data.dataUrl.size() >= 32
+        && data.dataUrl.size() <= 850000
+        && data.dataUrl.matches('^data:image/(jpeg|webp);base64,[A-Za-z0-9+/=]+$')
+        && (!('caption' in data) || (data.caption is string && data.caption.size() <= 100))
+        && data.width is int && data.width >= 1 && data.width <= 1600
+        && data.height is int && data.height >= 1 && data.height <= 1600
+        && data.createdAt is timestamp;
+    }
+
+    function isValidProof(data, expectedHash) {
+      return data.keys().hasAll(['proofToken', 'action', 'at'])
+        && data.keys().hasOnly(['proofToken', 'action', 'at'])
+        && data.proofToken is string
+        && data.proofToken.size() >= 32
+        && data.proofToken.size() <= 128
+        && data.action in ['update', 'delete']
+        && data.at == request.time
+        && hashing.sha256(data.proofToken.toUtf8()).toHexString().lower() == expectedHash.lower();
+    }
+
+    function hasValidActionProof(greetingId, expectedAction) {
+      let proofPath = /databases/$(database)/documents/greetings/$(greetingId)/editProofs/latest;
+      return existsAfter(proofPath)
+        && getAfter(proofPath).data.at == request.time
+        && getAfter(proofPath).data.action == expectedAction
+        && hashing.sha256(getAfter(proofPath).data.proofToken.toUtf8()).toHexString().lower() == existing().editTokenHash.lower();
+    }
+
+    match /greetings/{greetingId} {
+      // Exact-ID capability link only; listing is strictly blocked
+      allow get: if isValidGreetingId(greetingId);
+      allow list: if false;
+
+      allow create: if isValidGreetingId(greetingId)
+        && isValidGreeting(incoming())
+        && incoming().id == greetingId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isValidGreetingId(greetingId)
+        && isValidGreeting(incoming())
+        && incoming().id == existing().id
+        && incoming().createdAt == existing().createdAt
+        && incoming().editTokenHash == existing().editTokenHash
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'artStyle', 'recipientName', 'senderName', 'memory', 'relationship', 'tone',
+          'ageOrYears', 'variantIndex', 'festivalType', 'customPalette',
+          'customParticle', 'headline', 'letter', 'wishes', 'quote',
+          'signOff', 'photoIds', 'updatedAt'
+        ])
+        && hasValidActionProof(greetingId, 'update');
+
+      allow delete: if isValidGreetingId(greetingId)
+        && hasValidActionProof(greetingId, 'delete');
+
+      match /photos/{photoId} {
+        allow get: if isValidGreetingId(greetingId) && isValidId(photoId);
+        allow list: if false;
+
+        allow create: if isValidGreetingId(greetingId)
+          && isValidId(photoId)
+          && isValidPhoto(incoming())
+          && incoming().id == photoId
+          && incoming().greetingId == greetingId
+          && incoming().createdAt == request.time
+          && existsAfter(/databases/$(database)/documents/greetings/$(greetingId));
+
+        allow delete: if isValidGreetingId(greetingId)
+          && isValidId(photoId)
+          && exists(/databases/$(database)/documents/greetings/$(greetingId))
+          && (
+            hasValidActionProof(greetingId, 'delete') ||
+            hasValidActionProof(greetingId, 'update')
+          );
+      }
+
+      match /editProofs/{proofId} {
+        allow read: if false;
+        allow create, update: if isValidGreetingId(greetingId)
+          && proofId == 'latest'
+          && exists(/databases/$(database)/documents/greetings/$(greetingId))
+          && isValidProof(
+            incoming(),
+            get(/databases/$(database)/documents/greetings/$(greetingId)).data.editTokenHash
+          );
+        allow delete: if false;
+      }
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "Velora",
+  "description": "A luxury animated greeting studio where you can craft cinematic, personalized greetings with bespoke themes, music, photos, and scannable QR codes in under a minute.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

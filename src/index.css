@@ -1,0 +1,190 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+    height: 100%;
+    overflow-x: hidden;
+    overscroll-behavior-y: contain;
+    -webkit-tap-highlight-color: transparent;
+    font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    touch-action: manipulation;
+  }
+}
+
+.h-dvh-safe {
+  height: 100dvh;
+  max-height: 100dvh;
+}
+
+.min-h-dvh-safe {
+  min-height: 100dvh;
+}
+
+.pt-safe {
+  padding-top: max(env(safe-area-inset-top), 16px);
+}
+
+.pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 16px);
+}
+
+.gold-foil {
+  background-image: linear-gradient(
+    115deg,
+    #b68d40 0%,
+    #f3dfaa 28%,
+    #d4af63 50%,
+    #fae9be 72%,
+    #a97e31 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.gold-foil-bg {
+  background-image: linear-gradient(
+    125deg,
+    #c59b47 0%,
+    #ecd59b 38%,
+    #cfa755 68%,
+    #b08535 100%
+  );
+}
+
+.grain-overlay {
+  pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.38'/%3E%3C/svg%3E");
+  mix-blend-mode: overlay;
+  opacity: 0.14;
+}
+
+.frosted-panel {
+  background: rgba(255, 252, 246, 0.08);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(255, 244, 224, 0.16);
+}
+
+.frosted-panel-light {
+  background: rgba(255, 252, 246, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(40, 32, 28, 0.12);
+}
+
+/* Custom thin scrollbars inside phone studio */
+.velora-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.velora-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 3D card flip helpers for wish cards */
+.perspective-1000 {
+  perspective: 1000px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.rotate-y-180 {
+  transform: rotateY(180deg);
+}
+
+/* Swiper clean overrides */
+.swiper {
+  overflow: visible;
+}
+
+/* Reduce motion compliance */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Desktop phone bezel subtle sheen */
+.phone-frame-shadow {
+  box-shadow:
+    0 32px 90px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(255, 236, 200, 0.14),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* Handwritten stroke draw helper */
+@keyframes velora-float {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-10px) rotate(1.5deg); }
+}
+
+@keyframes velora-candle-flicker {
+  0%, 100% { transform: scaleY(1) scaleX(1) rotate(-1deg); opacity: 0.94; }
+  25% { transform: scaleY(1.06) scaleX(0.95) rotate(1.5deg); opacity: 1; }
+  50% { transform: scaleY(0.96) scaleX(1.03) rotate(-0.5deg); opacity: 0.88; }
+  75% { transform: scaleY(1.08) scaleX(0.96) rotate(1deg); opacity: 0.98; }
+}
+
+@keyframes velora-glow-pulse {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 0.82; transform: scale(1.06); }
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.perspective-card {
+  perspective: 1100px;
+}
+
+.flip-card-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.flip-card-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.flip-card-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.flip-card-back {
+  transform: rotateY(180deg);
+}
+
+.candle-flame {
+  animation: velora-candle-flicker 1.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+

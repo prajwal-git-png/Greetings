@@ -1,0 +1,246 @@
+{
+  "entities": {
+    "Greeting": {
+      "title": "Greeting",
+      "description": "A shareable animated Velora greeting fetched strictly by exact random capability ID (no listing allowed).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Cryptographically random capability ID used in /g/{id}"
+        },
+        "occasion": {
+          "type": "string",
+          "enum": [
+            "love",
+            "friendship",
+            "wedding",
+            "anniversary",
+            "birthday",
+            "memorial",
+            "new_baby",
+            "graduation",
+            "thank_you",
+            "get_well",
+            "festival",
+            "custom"
+          ],
+          "description": "Selected theme occasion"
+        },
+        "artStyle": {
+          "type": "string",
+          "enum": ["traditional", "modern"],
+          "description": "Selected visual and 3D sculpture art direction"
+        },
+        "festivalType": {
+          "type": "string",
+          "enum": ["christmas", "new_year", "diwali", "eid"],
+          "description": "Optional festival variant when occasion is festival"
+        },
+        "customPalette": {
+          "type": "string",
+          "enum": ["obsidian_gold", "twilight_pearl", "emerald_ivory", "burgundy_rose"],
+          "description": "Optional palette choice for custom theme"
+        },
+        "customParticle": {
+          "type": "string",
+          "enum": ["gold_dust", "petals", "stars", "lanterns"],
+          "description": "Optional particle choice for custom theme"
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Recipient display name"
+        },
+        "senderName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Sender display name"
+        },
+        "memory": {
+          "type": "string",
+          "maxLength": 320,
+          "description": "Optional shared memory or short note"
+        },
+        "relationship": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional relationship label"
+        },
+        "tone": {
+          "type": "string",
+          "enum": ["heartfelt", "playful", "poetic", "formal"],
+          "description": "Writing tone"
+        },
+        "ageOrYears": {
+          "type": "number",
+          "description": "Optional milestone age or years count"
+        },
+        "variantIndex": {
+          "type": "number",
+          "description": "Selected visual style variation index (0-2)"
+        },
+        "headline": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140,
+          "description": "Greeting headline"
+        },
+        "letter": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 2400,
+          "description": "Main greeting letter text (plain text)"
+        },
+        "wishes": {
+          "type": "array",
+          "description": "Exactly three flip-card wishes"
+        },
+        "quote": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 260,
+          "description": "Short original quote"
+        },
+        "signOff": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Closing sign-off line"
+        },
+        "photoIds": {
+          "type": "array",
+          "description": "Up to 6 exact photo document IDs inside the photos subcollection"
+        },
+        "editTokenHash": {
+          "type": "string",
+          "minLength": 44,
+          "maxLength": 64,
+          "description": "SHA-256 hash of sender's private device edit token (never the raw token)"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when last updated"
+        }
+      },
+      "required": [
+        "id",
+        "occasion",
+        "recipientName",
+        "senderName",
+        "tone",
+        "variantIndex",
+        "headline",
+        "letter",
+        "wishes",
+        "quote",
+        "signOff",
+        "photoIds",
+        "editTokenHash",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "GreetingPhoto": {
+      "title": "GreetingPhoto",
+      "description": "A resized, EXIF-stripped photo belonging to a greeting, fetched only by exact ID.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 12,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "greetingId": {
+          "type": "string",
+          "minLength": 20,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "order": {
+          "type": "number"
+        },
+        "mimeType": {
+          "type": "string",
+          "enum": ["image/jpeg", "image/webp"]
+        },
+        "dataUrl": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 850000
+        },
+        "caption": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "width": {
+          "type": "number"
+        },
+        "height": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "greetingId",
+        "order",
+        "mimeType",
+        "dataUrl",
+        "width",
+        "height",
+        "createdAt"
+      ]
+    },
+    "GreetingLock": {
+      "title": "GreetingLock",
+      "description": "Ephemeral sender-proof verification document written atomically inside update/delete batches.",
+      "type": "object",
+      "properties": {
+        "proofToken": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 128
+        },
+        "action": {
+          "type": "string",
+          "enum": ["update", "delete"]
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["proofToken", "action", "at"]
+    }
+  },
+  "firestore": {
+    "/greetings/{greetingId}": {
+      "schema": { "$ref": "Greeting" },
+      "description": "Shareable greeting documents. Exact-ID get only; listing is blocked."
+    },
+    "/greetings/{greetingId}/photos/{photoId}": {
+      "schema": { "$ref": "GreetingPhoto" },
+      "description": "EXIF-stripped resized photos stored per greeting. Exact-ID get only; listing is blocked."
+    },
+    "/greetings/{greetingId}/editProofs/{proofId}": {
+      "schema": { "$ref": "GreetingLock" },
+      "description": "Write-only atomic proof records matching the greeting's SHA-256 editTokenHash."
+    }
+  }
+}
